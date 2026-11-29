@@ -8,7 +8,7 @@ USER_NAME = nil
 -- KONFIGURASI FILE & URL PASTEBIN
 -- ==========================================
 local nameFile = "/sdcard/Hanzz_User.txt"
-local keyFile = "/sdcard/Hanzz_Key.txt"
+local keyFile = "/sdcard/owner_key"
 local RAW_PASTEBIN_URL = "https://pastebin.com/raw/inHTN19s"
 
 -- Pindahin deklarasi variabel global ke ATAS biar ga nil
@@ -271,7 +271,8 @@ local characterList = {
     [276] = "Chianti", [307] = "Pesto", [309] = "Fedele B", [60] = "Howon", [63] = "Hang Un", 
     [92] = "Sachika", [14] = "KimMin", [28] = "Jaewook", [34] = "Jongha", [77] = "Junhyung", 
     [165] = "Woo Seok", [25] = "Sin Bada", [105] = "Pramadara", [195] = "Valentina", [279] = "Saffira", 
-    [11] = "Sehwan", [9] = "Jeongbin", [4] = "Victor", [287] = "Dahee", [314] = "Sunhang"
+    [11] = "Sehwan", [9] = "Jeongbin", [4] = "Victor", [287] = "Dahee", [314] = "Sunhang", [419] = "Yeonkoung Kim",
+    [418] = "Chaerim Back", [417] = "Hyorim Ha", [416] = "Yedam Lee", [415] = "Yeonjoo Hwang", [414] = "Inkushi"
 }
 
 -- ==========================================
@@ -2197,30 +2198,34 @@ function menuEditCharacter()
             charListMenu = {
                 "Nishikawa", "Nishikawa Old", "Nishikawa?", "Raul Luca", "Raul Luca Dark Mode", "Siwoo Storm",
                 "Siwoo Highlight", "Isabel", "Lucas", "Ryuhyun", "Sara WS", "Leon", "Jenny", "Hongsi",
-                "Oasis", "Yoonseok", "Minjun", "Jaehyeon", "Youngsup", "Dave", "Seo Yuna"
+                "Oasis", "Yoonseok", "Minjun", "Jaehyeon", "Youngsup", "Dave", "Seo Yuna", "Yeonkoung Kim",
+                "Chaerim Back", "Yeonjoo Hwang", "Inkushi"
             }
             charIdList = {
                 "98", "99", "164", "324", "352", "296",
                 "325", "159", "284", "225", "351", "158", "251", "212",
-                "50", "39", "65", "30", "10", "228", "388"
+                "50", "39", "65", "30", "10", "228", "388", "419", "418",
+                "415", "414"
             }
         elseif posMenu == 2 then
             charListMenu = {
                 "Heesung", "Roberto", "Atis", "Yamadera", "Sanghyeon", "Hanra", "Mike",
-                "Clyde", "Hari", "Crow", "Claire", "Yuri", "Han Gitae"
+                "Clyde", "Hari", "Crow", "Claire", "Yuri", "Han Gitae", "Yedam Lee"
             }
             charIdList = {
                 "19", "163", "44", "96", "160", "218", "229",
-                "232", "282", "283", "322", "350", "387"
+                "232", "282", "283", "322", "350", "387", "416"
             }
         elseif posMenu == 3 then
             charListMenu = {
                 "Seolhwa", "NN", "Viola", "Sohee", "Ahyeon", "Lisia", "Muyoung",
-                "Sodam", "Sara SE", "Tania", "Ellio", "Zero", "Sif", "Iris", "Jihoon"
+                "Sodam", "Sara SE", "Tania", "Ellio", "Zero", "Sif", "Iris", "Jihoon",
+                "Hyorim Ha"
             }
             charIdList = {
                 "200", "161", "157", "95", "31", "40", "221",
-                "215", "230", "231", "252", "286", "323", "349", "375"
+                "215", "230", "231", "252", "286", "323", "349", "375",
+                "417"
             }
         end
 
@@ -2659,30 +2664,34 @@ function quickScanChar(targetPosName)
         charListMenu = {
             "Nishikawa", "Nishikawa Old", "Nishikawa?", "Raul Luca", "Raul Luca Dark Mode", "Siwoo Storm",
             "Siwoo Highlight", "Isabel", "Lucas", "Ryuhyun", "Sara WS", "Leon", "Jenny", "Hongsi",
-            "Oasis", "Yoonseok", "Minjun", "Jaehyeon", "Youngsup", "Dave", "Seo Yuna"
+            "Oasis", "Yoonseok", "Minjun", "Jaehyeon", "Youngsup", "Dave", "Seo Yuna", "Yeonkoung Kim",
+            "Chaerim Back", "Yeonjoo Hwang", "Inkushi"
         }
         charIdList = {
             "98", "99", "164", "324", "352", "296",
             "325", "159", "284", "225", "351", "158", "251", "212",
-            "50", "39", "65", "30", "10", "228", "388"
+            "50", "39", "65", "30", "10", "228", "388", "419", "418",
+            "415", "414"
         }
     elseif posMenu == 2 then
         charListMenu = {
             "Heesung", "Roberto", "Atis", "Yamadera", "Sanghyeon", "Hanra", "Mike",
-            "Clyde", "Hari", "Crow", "Claire", "Yuri", "Han Gitae"
+            "Clyde", "Hari", "Crow", "Claire", "Yuri", "Han Gitae", "Yedam Lee"
         }
         charIdList = {
             "19", "163", "44", "96", "160", "218", "229",
-            "232", "282", "283", "322", "350", "387"
+            "232", "282", "283", "322", "350", "387", "416"
         }
     elseif posMenu == 3 then
         charListMenu = {
             "Seolhwa", "NN", "Viola", "Sohee", "Ahyeon", "Lisia", "Muyoung",
-            "Sodam", "Sara SE", "Tania", "Ellio", "Zero", "Sif", "Iris", "Jihoon"
+            "Sodam", "Sara SE", "Tania", "Ellio", "Zero", "Sif", "Iris", "Jihoon",
+            "Hyorim Ha"
         }
         charIdList = {
             "200", "161", "157", "95", "31", "40", "221",
-            "215", "230", "231", "252", "286", "323", "349", "375"
+            "215", "230", "231", "252", "286", "323", "349", "375",
+            "417"
         }
     end
 
@@ -2867,7 +2876,8 @@ local POS_WS = {
     [174]="Francesco",[177]="Giovanni",[190]="Maximus",[193]="Anselmo",[259]="Kira",[291]="Rian",
     [306]="Peppino",[33]="3C",[56]="Junseo",[107]="Sae Sak",[184]="Federico",[217]="Daram",
     [272]="Pizzelle",[116]="B0 Player",[35]="Seokgyu",[281]="Bazia",[331]="Aria",[13]="Yeong Jae",
-    [315]="Duil",[5]="Inryeok",[21]="Barae",[170]="Giallo",[388]="Seo Yuna",[1] = "Siwoo"
+    [315]="Duil",[5]="Inryeok",[21]="Barae",[170]="Giallo",[388]="Seo Yuna",[1]="Siwoo",[419]="Yeonkoung Kim",
+    [418]="Chaerim Back",[415]="Yeonjoo Hwang",[414]="Inkushi"
 }
 
 local POS_MB = {
@@ -2886,7 +2896,7 @@ local POS_MB = {
     [239]="Gavin",[41]="Sivir",[61]="Uiseong",[78]="Heontae",[166]="Dupal",[176]="Ricardo",
     [280]="Cinnamiel",[32]="2KNO3",[196]="Alessia C",[223]="Donggwwan",[12]="Eunsup",
     [15]="KwonMin",[106]="Nae Gi",[6]="Hyunsoo",[8]="Hanadu",[316]="Kim Jisam",
-    [303]="Kim Jisam B",[20]="Isijak",[76]="Dabin",[2] = "Jaeho"
+    [303]="Kim Jisam B",[20]="Isijak",[76]="Dabin",[2]="Jaeho",[417]="Hyorim Ha"
 }
 
 local POS_SE = {
@@ -2907,7 +2917,8 @@ local POS_SE = {
     [179]="Valentino",[265]="Kian",[276]="Chianti",[307]="Pesto",[309]="Fedele B",[3] = "Ohjun",
     [60]="Howon",[63]="Hang Un",[92]="Sachika",[14]="KimMin",[28]="Jaewook",[34]="Jongha",
     [77]="Junhyung",[165]="Woo Seok",[25]="Sin Bada",[105]="Pramadara",[195]="Valentina",
-    [279]="Saffira",[11]="Sehwan",[9]="Jeongbin",[4]="Victor",[287]="Dahee",[314]="Sunhang"
+    [279]="Saffira",[11]="Sehwan",[9]="Jeongbin",[4]="Victor",[287]="Dahee",[314]="Sunhang",
+    [417]="Hyorim Ha"
 }
 
 local function getPositionByID(id)
