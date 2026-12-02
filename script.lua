@@ -651,7 +651,7 @@ end
 function autoWin()
     gg.setRanges(gg.REGION_CODE_APP)
     gg.clearResults()
-    gg.searchNumber("h81 0C 94 A0 1E 00 36", gg.TYPE_BYTE)
+    gg.searchNumber("hD7 7B 0B 94 A0 1E 00 36", gg.TYPE_BYTE)
     gg.refineNumber("54", gg.TYPE_BYTE)
 
     local r = gg.getResults(1)
@@ -820,7 +820,7 @@ function bypass2()
     gg.clearResults()
 
     -- 1.
-    gg.searchNumber("h53 E2 94 FF 43 05 D1 E9 23 0E 6D FD 7B 0F A9 FC 6F 10 A9 FA 67 11 A9", gg.TYPE_BYTE)
+    gg.searchNumber("h5C 6C E8 94 A7 7D E8 94 FF 43 05 D1 E9 23 0E 6D FD 7B 0F A9 FC 6F 10 A9 FA 67 11 A9", gg.TYPE_BYTE)
     
     -- 2.
     gg.refineNumber("hFF 43 05 D1 E9 23 0E 6D FD 7B 0F A9 FC 6F 10 A9 FA 67 11 A9", gg.TYPE_BYTE)
@@ -1110,205 +1110,121 @@ function gameplayMenu()
 end
 
 -- ==========================================
--- SISTEM EDIT SCORE (PORT DARI ALSYA)
+-- SISTEM EDIT SCORE (NEW)
 -- ==========================================
-local savedTeamScoreAddress = nil
-local savedOpponentScoreAddress = nil
-local scoreSearchDone = { team = false, opponent = false }
 local scoreEditInfoShown = false
-local resumeScorePage = nil
 
--- Fungsi Bantu Cari Base Address (Khusus Score)
-local function searchNewCommonBase()
+local function findScoreAddress(offsetFinal)
     gg.clearResults()
-    local searchRange = MEMORY_RANGE | gg.REGION_ANONYMOUS
-    gg.setRanges(searchRange)
-    gg.toast("Searching (selected range + A)")
-    gg.searchNumber("91", gg.TYPE_DOUBLE)
+    gg.toast("Mencari skor...")
 
-    local count = gg.getResultCount()
-    if count == 0 then
-        gg.clearResults()
-        return nil
-    end
-
-    local results = gg.getResults(count)
-    local savedFirstSearch = {}
-    for i, r in ipairs(results) do
-        savedFirstSearch[i] = { address = r.address, flags = gg.TYPE_DOUBLE, value = r.value }
-    end
-
-    local offsetResults = {}
-    for i, r in ipairs(savedFirstSearch) do
-        offsetResults[i] = { address = r.address - 0x10, flags = gg.TYPE_DOUBLE, value = r.value }
-    end
-
-    gg.loadResults(offsetResults)
-    gg.refineNumber("115", gg.TYPE_DOUBLE)
-
-    local refinedCount = gg.getResultCount()
-    if refinedCount == 0 then
-        gg.clearResults()
-        return nil
-    end
-
-    local refinedResults = gg.getResults(refinedCount)
-    local lastResult = refinedResults[refinedCount]
-    return lastResult.address
-end
-
-local function verifyDoubleScore(address, expected)
-    if not address then return false end
-    local ok, values = pcall(function()
-        return gg.getValues({{address=address, flags=gg.TYPE_DOUBLE}})
-    end)
-    if not ok or type(values) ~= "table" or not values[1] then return false end
-    local actual = tonumber(values[1].value)
-    local want = tonumber(expected)
-    return actual ~= nil and want ~= nil and math.abs(actual - want) < 0.000001
-end
-
-function editScoreSearch(kind)
-    if scoreSearchDone[kind] then
-        gg.alert("📄 Information\n─────────────────\nKamu udah melakukan pencarian.\nGabisa melakukan pencarian lagi!\n─────────────────")
-        return false
-    end
-
-    gg.clearResults()
-    gg.toast("Searching score...")
-
-    local baseAddress = searchNewCommonBase()
-    if baseAddress == nil then
-        gg.alert("❌ Gagal: Base address skor tidak ditemukan!")
-        return false
-    end
-
-    local offset = (kind == "team") and -0x250 or -0x260
-    local targetAddress = baseAddress + offset
-
-    if kind == "team" then
-        savedTeamScoreAddress = targetAddress
+    if MEMORY_RANGE ~= nil then
+        gg.setRanges(MEMORY_RANGE)
     else
-        savedOpponentScoreAddress = targetAddress
+        gg.setRanges(gg.REGION_C_ALLOC)
     end
 
-    scoreSearchDone[kind] = true
+    gg.searchNumber("9", gg.TYPE_DOUBLE)
+    local res1 = gg.getResults(100000)
+    if #res1 == 0 then
+        gg.clearResults()
+        return nil
+    end
+
+    local off1 = {}
+    for _, v in ipairs(res1) do
+        off1[#off1 + 1] = {address = v.address - 0xC0, flags = gg.TYPE_DOUBLE}
+    end
     gg.clearResults()
-    gg.alert("📄 success/done ✅\n─────────────────\nSearch results found\n─────────────────")
-    return true
+    gg.loadResults(off1)
+    gg.refineNumber("3", gg.TYPE_DOUBLE)
+    local res2 = gg.getResults(100000)
+    if #res2 == 0 then
+        gg.clearResults()
+        return nil
+    end
+
+    local off2 = {}
+    for _, v in ipairs(res2) do
+        off2[#off2 + 1] = {address = v.address + 0x10, flags = gg.TYPE_DOUBLE}
+    end
+    gg.clearResults()
+    gg.loadResults(off2)
+    gg.refineNumber("3", gg.TYPE_DOUBLE)
+    local res3 = gg.getResults(100000)
+    if #res3 == 0 then
+        gg.clearResults()
+        return nil
+    end
+
+    local off3 = {}
+    for _, v in ipairs(res3) do
+        off3[#off3 + 1] = {address = v.address + offsetFinal, flags = gg.TYPE_DOUBLE}
+    end
+    gg.clearResults()
+    gg.loadResults(off3)
+    gg.refineNumber("0~15", gg.TYPE_DOUBLE)
+    local resFinal = gg.getResults(100000)
+    if #resFinal == 0 then
+        gg.clearResults()
+        return nil
+    end
+
+    local target = resFinal[1].address
+    gg.clearResults()
+    return target
 end
 
-function editScoreSet(kind, value)
-    local address = (kind == "team") and savedTeamScoreAddress or savedOpponentScoreAddress
+local function editScoreMenu(kind)
+    local offsetFinal = (kind == "team") and 0xA0 or 0x90
+    local label = (kind == "team") and "Team" or "Lawan"
+
+    local address = findScoreAddress(offsetFinal)
     if address == nil then
-        gg.alert("❌ Search skornya dulu!")
+        gg.alert("📄 not found ❎\n─────────────────\nSkor " .. label .. " tidak ditemukan!\n─────────────────")
         return false
     end
 
-    local n = tonumber(value)
-    if n == nil then
-        gg.toast("❌ Skor tidak valid.")
-        return false
+    local pilihan = {}
+    for i = 1, 15 do
+        pilihan[i] = "Ubah Skor " .. label .. " ke " .. i
     end
+    pilihan[16] = "Kembali"
 
-    local ok = pcall(function() gg.setValues({{address = address, flags = gg.TYPE_DOUBLE, value = n}}) end)
+    local pick = gg.choice(pilihan, nil, "EDIT SKOR " .. label .. " (1-15)")
+    if not pick or pick == 16 then return false end
+
+    local nilaiBaru = pick
+    local ok = pcall(function()
+        gg.setValues({{address = address, flags = gg.TYPE_DOUBLE, value = nilaiBaru}})
+    end)
     gg.clearResults()
-    
-    if not ok or not verifyDoubleScore(address, n) then
-        gg.alert("❌ Gagal mengubah skor!")
-        return false
+
+    if ok then
+        gg.alert("📄 success/done ✅\n─────────────────\nSkor " .. label .. " berhasil diubah ke " .. nilaiBaru .. "\n─────────────────")
+    else
+        gg.alert("❌ Gagal mengubah skor " .. label .. "!")
     end
-    
-    gg.toast("✅ Skor berhasil diubah ke " .. tostring(n))
-    resumeScorePage = kind
-    return true
-end
-
-function menuScoreTeam()
-    while true do
-        local c = gg.choice({
-            "    ➣      Search for scores",
-            "    ➣      Change to 4",
-            "    ➣      Change to 7",
-            "    ➣      Change to 11",
-            "    ➣      Change to 14",
-            "    ➣      Custom edit",
-            "    ➣      Return"
-        }, nil, "EDIT SCORE TEAM")
-
-        if c == nil then return "cancel_team" end
-        if c == 7 then return "return" end
-        if c == 1 then editScoreSearch("team")
-        elseif c == 2 then if editScoreSet("team", 4) then return "score_changed" end
-        elseif c == 3 then if editScoreSet("team", 7) then return "score_changed" end
-        elseif c == 4 then if editScoreSet("team", 11) then return "score_changed" end
-        elseif c == 5 then if editScoreSet("team", 14) then return "score_changed" end
-        elseif c == 6 then
-            local p = gg.prompt({"Custom Score Team"}, {1}, {"number"})
-            if p and editScoreSet("team", p[1]) then return "score_changed" end
-        end
-    end
-end
-
-function menuScoreOpponent()
-    while true do
-        local c = gg.choice({
-            "    ➣      Search for scores",
-            "    ➣      Custom edit",
-            "    ➣      Return"
-        }, nil, "EDIT SCORE LAWAN / AGAINST")
-
-        if c == nil then return "cancel_opponent" end
-        if c == 3 then return "return" end
-        if c == 1 then editScoreSearch("opponent")
-        elseif c == 2 then
-            local p = gg.prompt({"Custom Score Lawan / Against"}, {1}, {"number"})
-            if p and editScoreSet("opponent", p[1]) then return "score_changed" end
-        end
-    end
+    return ok
 end
 
 function EditScoreMenu()
     if not scoreEditInfoShown then
-        gg.alert("📄 Perhatian!!\n─────────────────\nEdit score digunakan pada saat tim kita/musuh sudah mendapatkan skor minimal 1, sebelum skor 1 langsung pencet TIME OUT, setelah itu langsung search skornya, setelah ketemu tinggal ubah jadi yang kamu mau.\n─────────────────")
+        gg.alert("📄 Perhatian!!\n─────────────────\nEdit score digunakan pada saat pertandingan sudah berjalan dan skor sedang terbaca di memori game.\n─────────────────")
         scoreEditInfoShown = true
     end
 
     while true do
         local c = gg.choice({
-            "    ➣      Skor Team",
-            "    ➣      Skor Lawan / Against",
+            "    ➣      Edit Score Team",
+            "    ➣      Edit Score Lawan / Against",
             "    ➣      Return"
         }, nil, "EDIT SCORE")
 
         if c == nil then return end
-        if c == 3 then
-            resumeScorePage = nil
-            return
-        end
-        if c == 1 then
-            local result = menuScoreTeam()
-            if result == "return" then
-                -- Kembali ke halaman Edit Score.
-            elseif result == "score_changed" then
-                resumeScorePage = nil
-                return
-            elseif result == "cancel_team" then
-                resumeScorePage = "team"
-                return
-            end
-        elseif c == 2 then
-            local result = menuScoreOpponent()
-            if result == "return" then
-                -- Kembali ke halaman Edit Score.
-            elseif result == "score_changed" then
-                resumeScorePage = nil
-                return
-            elseif result == "cancel_opponent" then
-                resumeScorePage = "opponent"
-                return
-            end
-        end
+        if c == 3 then return end
+        if c == 1 then editScoreMenu("team")
+        elseif c == 2 then editScoreMenu("opponent") end
     end
 end
 
@@ -1853,64 +1769,60 @@ end
 
 -- ==========================================
 -- VOLLEYBALL SKIN & BACKGROUND MENU (KATEGORI)
--- Search base: 91 -> -0x10 -> refine 115
--- Offset bola: -0x610 (hex -610), BG: -0x230 (hex -230)
--- ==========================================
-local savedBallAddress = nil
-local savedBgAddress = nil
-
-local function searchSkinBase()
+-- ---------- BASE SEARCH (dipakai bola & background) ----------
+local function findSkinAddress(offsetFinal)
     gg.clearResults()
-    local range = (MEMORY_RANGE or gg.REGION_C_ALLOC) | gg.REGION_ANONYMOUS
-    gg.setRanges(range)
-    gg.toast("Mencari base address...")
-    gg.searchNumber("91", gg.TYPE_DOUBLE)
-    local count = gg.getResultCount()
-    if count == 0 then
+    gg.toast("Mencari address...")
+
+    if MEMORY_RANGE ~= nil then
+        gg.setRanges(MEMORY_RANGE)
+    else
+        gg.setRanges(gg.REGION_C_ALLOC)
+    end
+
+    -- 1. Cari nilai 9 (Double)
+    gg.searchNumber("9", gg.TYPE_DOUBLE)
+    local res1 = gg.getResults(100000)
+    if #res1 == 0 then
         gg.clearResults()
         return nil
     end
 
-    local raw = gg.getResults(count)
-    local shifted = {}
-    for i, r in ipairs(raw) do
-        shifted[i] = { address = r.address - 0x10, flags = gg.TYPE_DOUBLE }
+    -- 2. Offset -0x1B0, cari 3
+    local off1 = {}
+    for _, v in ipairs(res1) do
+        off1[#off1 + 1] = {address = v.address - 0xC0, flags = gg.TYPE_DOUBLE}
     end
-
-    gg.loadResults(shifted)
-    gg.refineNumber("115", gg.TYPE_DOUBLE)
-    local refinedCount = gg.getResultCount()
-    if refinedCount == 0 then
+    gg.clearResults()
+    gg.loadResults(off1)
+    gg.refineNumber("3", gg.TYPE_DOUBLE)
+    local res2 = gg.getResults(100000)
+    if #res2 == 0 then
         gg.clearResults()
         return nil
     end
 
-    local refined = gg.getResults(refinedCount)
-    local base = refined[refinedCount].address
+    -- 3. Offset +0x10, cari 3
+    local off2 = {}
+    for _, v in ipairs(res2) do
+        off2[#off2 + 1] = {address = v.address + 0x10, flags = gg.TYPE_DOUBLE}
+    end
     gg.clearResults()
-    return base
-end
-
-local function applySkinValue(offsetHex, value, category)
-    local target = (category == "ball") and savedBallAddress or savedBgAddress
-    if target == nil then
-        local base = searchSkinBase()
-        if base == nil then return false end
-        local off = tonumber(offsetHex, 16)
-        if not off then return false end
-        target = base + off
-        if category == "ball" then savedBallAddress = target
-        else savedBgAddress = target end
+    gg.loadResults(off2)
+    gg.refineNumber("3", gg.TYPE_DOUBLE)
+    local res3 = gg.getResults(100000)
+    if #res3 == 0 then
+        gg.clearResults()
+        return nil
     end
 
-    local ok = pcall(function()
-        gg.setValues({{ address = target, flags = gg.TYPE_DOUBLE, value = value, freeze = true }})
-        gg.addListItems({{ address = target, flags = gg.TYPE_DOUBLE, value = value, freeze = true }})
-    end)
-    return ok
+    -- 4. Offset akhir, langsung ambil address
+    local target = res3[1].address + offsetFinal
+    gg.clearResults()
+    return target
 end
 
--- Bola dikelompokin per tema: {nama, id}
+-- ---------- LIST BOLA (TIDAK DIUBAH) ----------
 local BALL_THEMES = {
     { name = "Basic", items = {
         {"Beach Ball", 0}, {"Watermelon Beach Ball", 1}, {"Full Moon", 3}, {"High Noon", 4}
@@ -1933,6 +1845,7 @@ local BALL_THEMES = {
     }}
 }
 
+-- ---------- LIST BACKGROUND (TIDAK DIUBAH) ----------
 local BG_TYPES = {
     { name = "Tournament", items = {
         {"Regional Tournament Arena", 0}, {"National Tournament Arena", 2},
@@ -1953,15 +1866,14 @@ local BG_TYPES = {
     }}
 }
 
-local function pickFromTheme(themes, title, offsetHex, category, label)
-    -- level 1: pilih tema
+-- ---------- PICKER GENERIK (dipakai bola & BG) ----------
+local function pickFromTheme(themes, title, offsetFinal, label)
     local themeMenu = {}
     for i, t in ipairs(themes) do themeMenu[i] = "    ▸  " .. t.name end
     themeMenu[#themeMenu + 1] = "    ▸  Kembali"
     local tChoice = gg.choice(themeMenu, nil, title .. " — Pilih Kategori")
     if not tChoice or tChoice == #themeMenu then return false end
 
-    -- level 2: pilih item dalam tema
     local theme = themes[tChoice]
     local itemMenu = {}
     for i, it in ipairs(theme.items) do itemMenu[i] = "    ▸  " .. it[1] end
@@ -1970,9 +1882,19 @@ local function pickFromTheme(themes, title, offsetHex, category, label)
     if not iChoice or iChoice == #itemMenu then return false end
 
     local picked = theme.items[iChoice]
-    local ok = applySkinValue(offsetHex, picked[2], category)
+    local target = findSkinAddress(offsetFinal)
+    if target == nil then
+        gg.alert("📄 not found ❌\n─────────────────\nGagal menerapkan " .. label .. "!\nAddress tidak ditemukan.\n─────────────────")
+        return false
+    end
+
+    local ok = pcall(function()
+        gg.setValues({{ address = target, flags = gg.TYPE_DOUBLE, value = picked[2] }})
+    end)
+    gg.clearResults()
+
     if not ok then
-        gg.alert("📄 not found ❌\n─────────────────\nGagal menerapkan " .. label .. "!\nBase address tidak ditemukan.\n─────────────────")
+        gg.alert("❌ Gagal mengubah " .. label .. "!")
         return false
     end
     gg.alert("📄 success/done ✅\n─────────────────\n" .. label .. " berhasil diubah jadi:\n" .. picked[1] .. "\n─────────────────")
@@ -1982,7 +1904,7 @@ end
 function menuVolleyballSkin()
     gg.setVisible(false)
     while true do
-        local ok = pickFromTheme(BALL_THEMES, "🏐 VOLLEYBALL SKIN", "-610", "ball", "Volleyball Skin")
+        local ok = pickFromTheme(BALL_THEMES, "🏐 VOLLEYBALL SKIN", - 0x350, "Volleyball Skin")
         if not ok then return end
     end
 end
@@ -1990,7 +1912,7 @@ end
 function menuBackgroundSkin()
     gg.setVisible(false)
     while true do
-        local ok = pickFromTheme(BG_TYPES, "🖼️ BACKGROUND IN GAME", "-230", "bg", "Background")
+        local ok = pickFromTheme(BG_TYPES, "🖼️ BACKGROUND IN GAME", 0xC0, "Background")
         if not ok then return end
     end
 end
@@ -2136,7 +2058,7 @@ function menuEditCharacter()
         return menuUtama()
     end
 
-    local finalBase = res2[1].address - 0x1B0
+    local finalBase = res2[1].address - 0xC0
 
     -- 4. Scan karakter
     local scanList = {}
@@ -2282,16 +2204,16 @@ function menuEditCharacter()
         
         -- Edit Skin
         if newSkin ~= nil then
-            editList[#editList + 1] = {address = addr + 0x120, flags = gg.TYPE_DOUBLE, value = newSkin}
+            editList[#editList + 1] = {address = addr - 0x20, flags = gg.TYPE_DOUBLE, value = newSkin}
         end
 
         -- Edit Stats (OFFSET BARU)
         if newAttack then
-            editList[#editList + 1] = {address = addr + 0x80, flags = gg.TYPE_DOUBLE, value = newAttack}
-            editList[#editList + 1] = {address = addr + 0x70, flags = gg.TYPE_DOUBLE, value = newDefense}
-            editList[#editList + 1] = {address = addr + 0x30, flags = gg.TYPE_DOUBLE, value = newSpeed}
-            editList[#editList + 1] = {address = addr + 0xB0, flags = gg.TYPE_DOUBLE, value = newJump}
-            editList[#editList + 1] = {address = addr - 0x20, flags = gg.TYPE_DOUBLE, value = newAsc}
+            editList[#editList + 1] = {address = addr - 0x40, flags = gg.TYPE_DOUBLE, value = newAttack}
+            editList[#editList + 1] = {address = addr - 0xE0, flags = gg.TYPE_DOUBLE, value = newDefense}
+            editList[#editList + 1] = {address = addr - 0xF0, flags = gg.TYPE_DOUBLE, value = newSpeed}
+            editList[#editList + 1] = {address = addr - 0xD0, flags = gg.TYPE_DOUBLE, value = newJump}
+            editList[#editList + 1] = {address = addr + 0x30, flags = gg.TYPE_DOUBLE, value = newAsc}
         end
     end
 
@@ -2370,7 +2292,7 @@ function prosesMastery(namaMasteryAwal)
 
     -- 3. Offset +0x10 -> Cari ID Mastery Awal
     local off1 = {}
-    for _, v in ipairs(resChar) do off1[#off1+1] = {address = v.address + 0x30, flags = gg.TYPE_DOUBLE} end
+    for _, v in ipairs(resChar) do off1[#off1+1] = {address = v.address + 0x20, flags = gg.TYPE_DOUBLE} end
     gg.loadResults(off1)
     
     gg.searchNumber(namaMasteryAwal, gg.TYPE_DOUBLE)
@@ -2385,7 +2307,7 @@ function prosesMastery(namaMasteryAwal)
     -- ========================================================
     local off2_plus90 = {}
     for _, v in ipairs(resMastery) do 
-        off2_plus90[#off2_plus90+1] = {address = v.address - 0xA0, flags = gg.TYPE_DOUBLE} 
+        off2_plus90[#off2_plus90+1] = {address = v.address + 0x10, flags = gg.TYPE_DOUBLE} 
     end
     gg.clearResults()
     gg.loadResults(off2_plus90)
@@ -2525,7 +2447,7 @@ function menuAddMastery()
 
     -- 5. Offset +0x10 -> Cari Mastery Awal
     local off1 = {}
-    for _, v in ipairs(resChar) do off1[#off1+1] = {address = v.address + 0x30, flags = gg.TYPE_DOUBLE} end
+    for _, v in ipairs(resChar) do off1[#off1+1] = {address = v.address + 0x20, flags = gg.TYPE_DOUBLE} end
     gg.loadResults(off1)
     
     gg.searchNumber(masteryAwalVal, gg.TYPE_DOUBLE)
@@ -2540,7 +2462,7 @@ function menuAddMastery()
     -- ========================================================
     local off2_plus90 = {}
     for _, v in ipairs(resMastery) do 
-        off2_plus90[#off2_plus90+1] = {address = v.address - 0xA0, flags = gg.TYPE_DOUBLE} 
+        off2_plus90[#off2_plus90+1] = {address = v.address + 0x10, flags = gg.TYPE_DOUBLE} 
     end
     gg.clearResults()
     gg.loadResults(off2_plus90)
@@ -2569,7 +2491,7 @@ function menuAddMastery()
             editList[#editList + 1] = {address = v.address, flags = gg.TYPE_DOUBLE, value = newMasteryVal}
             
             -- Ubah ID Karakter di offset -0xA0 dari titik ini
-            editList[#editList + 1] = {address = v.address + 0x70, flags = gg.TYPE_DOUBLE, value = tonumber(targetCharId)}
+            editList[#editList + 1] = {address = v.address - 0x30, flags = gg.TYPE_DOUBLE, value = tonumber(targetCharId)}
         end
     end
 
@@ -2609,7 +2531,7 @@ function quickScanChar(targetPosName)
     -- Geser SEMUA hasil ke -0x30
     local off1 = {}
     for _, v in ipairs(res1) do 
-        off1[#off1+1] = {address = v.address + 0x10, flags = gg.TYPE_DOUBLE} 
+        off1[#off1+1] = {address = v.address - 0x30, flags = gg.TYPE_DOUBLE} 
     end
     gg.loadResults(off1)
 
@@ -2623,7 +2545,7 @@ function quickScanChar(targetPosName)
     -- Geser SEMUA hasil ke -0x20
     local off2 = {}
     for _, v in ipairs(res2) do 
-        off2[#off2+1] = {address = v.address + 0x40, flags = gg.TYPE_DOUBLE} 
+        off2[#off2+1] = {address = v.address - 0x10, flags = gg.TYPE_DOUBLE} 
     end
     gg.loadResults(off2)
 
@@ -2633,13 +2555,26 @@ function quickScanChar(targetPosName)
         gg.alert("❌ Gagal: Refine -1 kedua gagal!")
         return charMenu()
     end
-
-    -- Geser SEMUA hasil ke +0x40
+    
     local off3 = {}
     for _, v in ipairs(res3) do 
-        off3[#off3+1] = {address = v.address - 0x60, flags = gg.TYPE_DOUBLE} 
+        off3[#off3+1] = {address = v.address - 0x30, flags = gg.TYPE_DOUBLE} 
     end
     gg.loadResults(off3)
+
+    gg.refineNumber("-1", gg.TYPE_DOUBLE)
+    local res4 = gg.getResults(100000)
+    if #res4 == 0 then
+        gg.alert("❌ Gagal: Refine -1 kedua gagal!")
+        return charMenu()
+    end
+
+    -- Geser SEMUA hasil ke +0x40
+    local off4 = {}
+    for _, v in ipairs(res4) do 
+        off4[#off4+1] = {address = v.address + 0x60, flags = gg.TYPE_DOUBLE} 
+    end
+    gg.loadResults(off4)
 
     -- Cari ID Karakter dari titik ini
     gg.searchNumber(originID, gg.TYPE_DOUBLE)
@@ -2742,14 +2677,14 @@ function quickScanChar(targetPosName)
         editList[#editList + 1] = {address = targetAddr, flags = gg.TYPE_DOUBLE, value = targetCharId}
     end
     if newSkin ~= nil then
-        editList[#editList + 1] = {address = targetAddr + 0x120, flags = gg.TYPE_DOUBLE, value = newSkin}
+        editList[#editList + 1] = {address = targetAddr - 0x20, flags = gg.TYPE_DOUBLE, value = newSkin}
     end
     if newAttack then
-        editList[#editList + 1] = {address = targetAddr + 0x80, flags = gg.TYPE_DOUBLE, value = newAttack}
-        editList[#editList + 1] = {address = targetAddr + 0x70, flags = gg.TYPE_DOUBLE, value = newDefense}
-        editList[#editList + 1] = {address = targetAddr + 0x30, flags = gg.TYPE_DOUBLE, value = newSpeed}
-        editList[#editList + 1] = {address = targetAddr + 0xB0, flags = gg.TYPE_DOUBLE, value = newJump}
-        editList[#editList + 1] = {address = targetAddr - 0x20, flags = gg.TYPE_DOUBLE, value = newAsc}
+        editList[#editList + 1] = {address = targetAddr - 0x40, flags = gg.TYPE_DOUBLE, value = newAttack}
+        editList[#editList + 1] = {address = targetAddr - 0xE0, flags = gg.TYPE_DOUBLE, value = newDefense}
+        editList[#editList + 1] = {address = targetAddr - 0xF0, flags = gg.TYPE_DOUBLE, value = newSpeed}
+        editList[#editList + 1] = {address = targetAddr - 0xD0, flags = gg.TYPE_DOUBLE, value = newJump}
+        editList[#editList + 1] = {address = targetAddr + 0x30, flags = gg.TYPE_DOUBLE, value = newAsc}
     end
 
     local ok = pcall(function() gg.setValues(editList) end)
@@ -3130,7 +3065,7 @@ function menuInjectAllRandom()
         return charMenu()
     end
 
-    local finalBase = res2[1].address - 0x1B0
+    local finalBase = res2[1].address - 0xC0
 
     -- Kumpulkan SEMUA address dari scan
     local scanList = {}
@@ -3269,14 +3204,14 @@ function menuInjectAllRandom()
 
             -- Tulis ke memory
             editList[#editList + 1] = {address = item.addr, flags = gg.TYPE_DOUBLE, value = newID}
-            editList[#editList + 1] = {address = item.addr + 0x120, flags = gg.TYPE_DOUBLE, value = newSkin}
+            editList[#editList + 1] = {address = item.addr - 0x20, flags = gg.TYPE_DOUBLE, value = newSkin}
             
             if stats then
-                editList[#editList + 1] = {address = item.addr + 0x80, flags = gg.TYPE_DOUBLE, value = stats.atk}
-                editList[#editList + 1] = {address = item.addr + 0x70, flags = gg.TYPE_DOUBLE, value = stats.def}
-                editList[#editList + 1] = {address = item.addr + 0x30, flags = gg.TYPE_DOUBLE, value = stats.spd}
-                editList[#editList + 1] = {address = item.addr + 0xB0, flags = gg.TYPE_DOUBLE, value = stats.jmp}
-                editList[#editList + 1] = {address = item.addr - 0x20, flags = gg.TYPE_DOUBLE, value = stats.asc}
+                editList[#editList + 1] = {address = item.addr - 0x40, flags = gg.TYPE_DOUBLE, value = stats.atk}
+                editList[#editList + 1] = {address = item.addr - 0xE0, flags = gg.TYPE_DOUBLE, value = stats.def}
+                editList[#editList + 1] = {address = item.addr - 0xF0, flags = gg.TYPE_DOUBLE, value = stats.spd}
+                editList[#editList + 1] = {address = item.addr - 0xD0, flags = gg.TYPE_DOUBLE, value = stats.jmp}
+                editList[#editList + 1] = {address = item.addr + 0x30, flags = gg.TYPE_DOUBLE, value = stats.asc}
             end
         end
     end
