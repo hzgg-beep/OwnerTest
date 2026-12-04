@@ -9,14 +9,14 @@ USER_NAME = nil
 -- ==========================================
 local nameFile = "/sdcard/Hanzz_User.txt"
 local keyFile = "/sdcard/owner_key"
-local RAW_PASTEBIN_URL = "https://pastebin.com/raw/inHTN19s"
+local RAW_PASTEBIN_URL = "https://pastebin.com/raw/REnycS4A"
 
 -- Pindahin deklarasi variabel global ke ATAS biar ga nil
 local backupSkills = {}
 local editHistory = {}
 local favoriteSkills = {}
 
-local favFile = "/sdcard/Notes/Hanzz_Favorite.txt"
+local favFile = "Hanzz_Favorite.txt"
 
 -- Fungsi muat favorit dari file
 local function loadFavorite()
