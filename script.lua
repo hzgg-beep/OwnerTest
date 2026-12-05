@@ -9,7 +9,7 @@ USER_NAME = nil
 -- ==========================================
 local nameFile = "/sdcard/Hanzz_User.txt"
 local keyFile = "/sdcard/owner_key"
-local RAW_PASTEBIN_URL = "https://pastebin.com/raw/REnycS4A"
+local RAW_PASTEBIN_URL = "https://pastebin.com/raw/iZRWqYBW"
 
 -- Pindahin deklarasi variabel global ke ATAS biar ga nil
 local backupSkills = {}
