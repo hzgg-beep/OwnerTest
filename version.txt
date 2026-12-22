@@ -1,1 +1,1 @@
-8.6.106 OWN (Fixed)
+8.6.106 OWN (Fixed edit char)
