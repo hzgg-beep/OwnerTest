@@ -1,1 +1,1 @@
-8.6.106 OWN (Fixed edit char)
+8.6.106 OWN (Fix end edit char & edit score)
